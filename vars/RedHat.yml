@@ -1,2 +1,6 @@
 ---
 miarec_tarball_file: "miarec-{{ miarec_version }}-el{{ ansible_facts['distribution_major_version'] }}.{{ ansible_facts['architecture'] }}.tar.gz"
+
+# What the cleanup job of rotated log files needs, and the service that runs it
+miarec_log_cleanup_packages: [cronie, findutils, gzip]
+miarec_log_cleanup_cron_service: crond

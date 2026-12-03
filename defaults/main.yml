@@ -121,6 +121,33 @@ miarec_work_dir: /opt/miarec/shared
 # because usually /opt and /var are located on different disk partitions.
 miarec_log_dir: /var/log/miarec
 
+# -----------------------------
+# Cleanup of rotated log files
+# The recorder rotates its trace and errors logs itself: it renames the live
+# file to <name>.<yyyyMMdd_hhmmss>.<extension> and opens a new one. It never
+# compresses or deletes the rotated files, so they fill the disk with time.
+# When miarec_log_cleanup_enabled is true, the role installs a daily cron job
+# that compresses the rotated files and deletes them after
+# miarec_log_cleanup_days days. The job never touches a live file. When it's
+# false, the role removes the job.
+# It's off by default, because turning it on deletes the old rotated files of
+# an existing installation on the job's first run.
+# -----------------------------
+miarec_log_cleanup_enabled: false
+miarec_log_cleanup_days: 30        # Delete rotated files that are older than this
+miarec_log_cleanup_compress: true  # Compress rotated files with gzip
+# The live log files whose rotated files the job cleans up. A relative path is
+# relative to miarec_work_dir, as in miarec.ini. The defaults follow the role:
+# a "File" option of the [ErrorsLog::File] or [Trace] section in
+# miarec_custom_ini_settings, or else the path that the role writes for the
+# errors log, and the trace file of the miarec.ini in the package, which the
+# role doesn't change.
+miarec_log_cleanup_files:
+  - "{{ miarec_custom_ini_settings | selectattr('section', 'equalto', 'ErrorsLog::File') | selectattr('option', 'equalto', 'File')
+        | map(attribute='value') | list | last | default(miarec_log_dir ~ '/error/errors.log') }}"
+  - "{{ miarec_custom_ini_settings | selectattr('section', 'equalto', 'Trace') | selectattr('option', 'equalto', 'File')
+        | map(attribute='value') | list | last | default('/var/log/miarec/trace/trace.log') }}"
+
 # Default directory for recordings. It can be changed via web portal.
 # It is a sub-directory of miarec_sftp_dir, so that the chrooted SFTP user
 # (miarec_sftp_create_user) can reach it: sshd requires root to own the
