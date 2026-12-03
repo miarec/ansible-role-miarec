@@ -91,6 +91,14 @@
 
 
 # --------------------------------------------------
+# Cleanup of rotated log files
+# --------------------------------------------------
+- name: Clean up rotated log files
+  import_tasks: log_cleanup.yml
+  become: true
+
+
+# --------------------------------------------------
 # Create SFTP user
 # --------------------------------------------------
 - name: Create SFTP user
