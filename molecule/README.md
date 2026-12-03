@@ -11,7 +11,12 @@ MOLECULE_DISTRO=rockylinux9 MOLECULE_MIAREC_VERSION=7.0.0.100 uv run molecule te
 ```
 
 ## Scenarios
- - `default`: installs MiaRec and checks the service, its ports, and `/health`.
+ - `default`: installs MiaRec and checks the service, its ports, and `/health`. It also
+   turns on the cleanup job of rotated log files (`miarec_log_cleanup_enabled: true`)
+   and moves the trace file with `miarec_custom_ini_settings`. The tests create rotated
+   files of several ages next to the live files, run the job by hand, and check that it
+   deletes the old ones, compresses the others, and leaves the live files and a file that
+   was rotated a moment ago alone.
  - `sftp`: installs MiaRec with the chrooted SFTP user (`miarec_sftp_create_user: true`)
    and the default chroot, `/var/recordings`. The tests log in with `sftp` and a key, read
    and write in the recordings directory, and check that the user can't write to the chroot
@@ -28,7 +33,9 @@ MOLECULE_DISTRO=rockylinux9 MOLECULE_MIAREC_VERSION=7.0.0.100 uv run molecule te
    s_client` with a client certificate of the deployment's CA, without a client
    certificate, and with a client certificate of another CA. `side_effect.yml` renews
    the recorder's certificate on the control machine and runs the role again, which
-   must upload it and restart the recorder.
+   must upload it and restart the recorder. The scenario leaves the cleanup job of
+   rotated log files off, the default, and `prepare.yml` creates the job as an earlier
+   run of the role leaves it, so the tests check that the role removes it.
    ```
    uv run molecule test -s tls
    ```

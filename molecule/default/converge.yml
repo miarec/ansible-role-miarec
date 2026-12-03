@@ -21,5 +21,12 @@
 
   roles:
     - role: "{{ playbook_dir }}/../.." # noqa: role-name[path]
+      vars:
+        # The role installs the cleanup job of rotated log files only on
+        # request. The trace file moves to a path of its own, relative to the
+        # working directory, so the tests show that the job follows it.
+        miarec_log_cleanup_enabled: true
+        miarec_custom_ini_settings:
+          - { section: 'Trace', option: 'File', value: 'log/trace/recorder_trace.log' }
       tags:
         - miarec

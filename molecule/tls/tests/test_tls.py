@@ -137,3 +137,12 @@ def test_health_endpoint(host):
     assert payload.get("status") == "ok", f"Unexpected overall status: {payload}"
     assert payload.get("database") == "ok", f"Database TLS connection failed: {payload}"
     assert payload.get("redis") == "ok", f"Redis TLS connection failed: {payload}"
+
+
+def test_log_cleanup_job_is_removed(host):
+    """With miarec_log_cleanup_enabled: false, the default, the role removes the job.
+
+    prepare.yml creates the job, as an earlier run of the role with
+    miarec_log_cleanup_enabled: true leaves it.
+    """
+    assert not host.file("/etc/cron.daily/miarec-rotated-logs").exists
